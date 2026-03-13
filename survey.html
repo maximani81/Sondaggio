@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Due chiacchiere con noi — Questionario</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --terra: #C1714F;
+    --terra-dark: #9E5A3A;
+    --terra-light: #F0D5C5;
+    --cream: #F5EDE0;
+    --sand: #E8D5BC;
+    --espresso: #2C1A0E;
+    --gray: #7A6555;
+    --green: #4CAF50;
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--espresso);
+    overflow-x: hidden;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: white;
+    padding: 14px 20px 10px;
+    box-shadow: 0 2px 12px rgba(44,26,14,.08);
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .logo-small {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    color: var(--terra);
+    font-weight: 600;
+  }
+  .progress-label {
+    font-size: 14px;
+    color: var(--gray);
+    font-weight: 600;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: var(--sand);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--terra), #E8956D);
+    border-radius: 99px;
+    transition: width .5s ease;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    min-height: 100vh;
+    padding: 100px 20px 40px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 32px 24px 28px;
+    box-shadow: 0 4px 24px rgba(44,26,14,.10);
+    display: none;
+    animation: fadeUp .4s ease;
+  }
+  .card.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-badge {
+    display: inline-block;
+    background: var(--terra-light);
+    color: var(--terra-dark);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .question-num {
+    font-size: 13px;
+    color: var(--gray);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .question-text {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--espresso);
+    margin-bottom: 28px;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 14px; }
+
+  .option-btn {
+    width: 100%;
+    background: var(--cream);
+    border: 2.5px solid var(--sand);
+    border-radius: 14px;
+    padding: 18px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--espresso);
+    text-align: left;
+    cursor: pointer;
+    transition: all .2s ease;
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .option-btn:hover, .option-btn:focus {
+    border-color: var(--terra);
+    background: var(--terra-light);
+    outline: none;
+    transform: scale(1.01);
+  }
+  .option-btn.selected {
+    border-color: var(--terra);
+    background: var(--terra-light);
+    color: var(--terra-dark);
+  }
+  .option-btn .opt-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+
+  /* ── NAV BUTTONS ── */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn-back {
+    flex: 0 0 auto;
+    background: none;
+    border: 2.5px solid var(--sand);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-back:hover { border-color: var(--terra); color: var(--terra); }
+  .btn-next {
+    flex: 1;
+    background: var(--terra);
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .3px;
+  }
+  .btn-next:hover { background: var(--terra-dark); transform: scale(1.02); }
+  .btn-next:disabled { background: var(--sand); color: var(--gray); transform: none; cursor: default; }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    text-align: center;
+    padding: 40px 20px 60px;
+  }
+  .intro-icon { font-size: 64px; margin-bottom: 20px; }
+  .intro-title {
+    font-family: 'Lora', serif;
+    font-size: 30px;
+    color: var(--espresso);
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+  .intro-sub {
+    font-size: 18px;
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+  .intro-meta {
+    background: var(--sand);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    font-size: 16px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+  .intro-meta strong { color: var(--espresso); }
+  .btn-start {
+    width: 100%;
+    background: var(--terra);
+    border: none;
+    border-radius: 16px;
+    padding: 22px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 6px 20px rgba(193,113,79,.35);
+  }
+  .btn-start:hover { background: var(--terra-dark); transform: scale(1.02); }
+
+  /* ── DONE SCREEN ── */
+  #done {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .done-icon { font-size: 72px; margin-bottom: 20px; }
+  .done-title {
+    font-family: 'Lora', serif;
+    font-size: 28px;
+    color: var(--espresso);
+    margin-bottom: 14px;
+  }
+  .done-sub {
+    font-size: 18px;
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+  .done-share {
+    background: #25D366;
+    border: none;
+    border-radius: 16px;
+    padding: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* ── ERROR / ALERT ── */
+  .alert {
+    background: #FFF3F0;
+    border: 2px solid var(--terra-light);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 16px;
+    color: var(--terra-dark);
+    font-weight: 600;
+    margin-top: 14px;
+    display: none;
+  }
+  .alert.show { display: block; }
+
+  /* ── SENDING STATE ── */
+  .sending-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(245,237,224,.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    display: none;
+  }
+  .sending-overlay.show { display: flex; }
+  .spinner {
+    width: 56px; height: 56px;
+    border: 5px solid var(--sand);
+    border-top-color: var(--terra);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-text { font-size: 20px; font-weight: 700; color: var(--espresso); }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-top">
+    <span class="logo-small">ANNA</span>
+    <span class="progress-label" id="progressLabel">1 di 32</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill" style="width:3%"></div>
+  </div>
+</div>
+
+<!-- SENDING OVERLAY -->
+<div class="sending-overlay" id="sendingOverlay">
+  <div class="spinner"></div>
+  <div class="sending-text">Invio in corso…</div>
+</div>
+
+<div class="main">
+
+  <!-- ── INTRO ── -->
+  <div id="intro">
+    <div class="intro-icon">☕</div>
+    <h1 class="intro-title">Buongiorno!</h1>
+
+    <p class="intro-sub">
+      Le scrive <strong>MATTEO</strong>. Vorrei chiederle un favore piccolo piccolo —
+      5 minuti del suo tempo per aiutarmi a fare qualcosa di bello.
+    </p>
+
+    <div class="intro-meta" style="text-align:left; margin-bottom:16px">
+      <p style="margin-bottom:12px">
+        💡 <strong>Di cosa si tratta?</strong><br>
+        Sto costruendo un servizio — una voce con cui fare
+        due chiacchiere al telefono nei momenti di pausa della giornata.
+        Niente di complicato: solo qualcuno che chiama, ascolta, e si ricorda di lei.
+      </p>
+      <p>
+        🙋 <strong>Perché chiedo a lei?</strong><br>
+        Per farlo bene, ho bisogno di capire come piace davvero parlare
+        alle persone come lei — che tono, che ritmo, quali argomenti.
+        Le sue risposte ci aiutano a fare le scelte giuste.
+      </p>
+    </div>
+
+    <div class="intro-meta" style="text-align:left; margin-bottom:24px; background:#E8F5E8; border-left:4px solid #4CAF50">
+      ✅ <strong>Non ci sono risposte giuste o sbagliate</strong> — risponda come le viene naturale<br><br>
+      ⏱ <strong>Circa 5 minuti</strong> — una domanda alla volta, senza fretta<br><br>
+      🔒 <strong>Le risposte sono anonime</strong> — non le chiediamo nome né numero
+    </div>
+
+    <p style="font-size:16px; color:var(--gray); margin-bottom:24px; line-height:1.6; text-align:center">
+      Se ha domande, può rispondere direttamente a questo messaggio WhatsApp.
+    </p>
+
+    <button class="btn-start" onclick="startSurvey()">Va bene, iniziamo ☺</button>
+
+    <p style="font-size:14px; color:var(--gray); margin-top:16px; text-align:center; line-height:1.5">
+      Può fermarsi quando vuole — non c'è nessun obbligo.
+    </p>
+  </div>
+
+  <!-- ── QUESTIONS ── -->
+  <div id="questionsWrap"></div>
+
+  <!-- ── DONE ── -->
+  <div id="done" style="display:none">
+    <div class="done-icon">🌸</div>
+    <h2 class="done-title">Grazie mille!</h2>
+    <p class="done-sub">Le sue risposte mi aiuteranno a creare qualcosa di davvero utile. È stata gentilissima/o.</p>
+    <button class="done-share" onclick="shareWhatsApp()">
+      <span style="font-size:22px">💬</span> Condividi con un amico
+    </button>
+  </div>
+
+</div>
+
+<script>
+// ── DOMANDE ──────────────────────────────────────────────────────────────────
+const questions = [
+
+  // SEZIONE 1: Come preferisce parlare
+  { section:"Come preferisce parlare", q:"Come preferisce che la chiamino?",
+    opts:["😊 Per nome (es. 'Maria')", "🎩 Signora/Signore e cognome", "🌸 Come preferisco io, non importa"] },
+
+  { section:"Come preferisce parlare", q:"Dà del 'Lei' o del 'tu' con una persona che non conosce?",
+    opts:["👑 Lei sempre, è più rispettoso", "😊 Tu va bene, è più naturale", "🤷 Dipende dall'età della persona"] },
+
+  { section:"Come preferisce parlare", q:"Come inizia volentieri una conversazione telefonica?",
+    opts:["☀️ Parlando della giornata o del tempo", "👨‍👩‍👧 Parlando della famiglia", "🎤 Aspetto che l'altro cominci", "😊 Dipende dall'umore del giorno"] },
+
+  { section:"Come preferisce parlare", q:"Quanto le piace fare due chiacchiere al telefono?",
+    opts:["❤️ Molto, mi piace tantissimo", "👍 Abbastanza, ci sono momenti buoni", "😐 Poco, preferisco di persona", "😅 Non mi piace molto telefonare"] },
+
+  { section:"Come preferisce parlare", q:"Con chi parla più volentieri al telefono?",
+    opts:["👨‍👩‍👧 Figli o nipoti", "👫 Amici vecchi e nuovi", "🤝 Chiunque sia gentile e paziente", "📵 Non amo molto le telefonate"] },
+
+  // SEZIONE 2: Stile e ritmo della voce
+  { section:"Stile e ritmo", q:"Preferisce una voce che parla…",
+    opts:["🐢 Piano e lentamente, con calma", "⚡ A velocità normale", "🔇 Non importa, mi adatto"] },
+
+  { section:"Stile e ritmo", q:"Le dà fastidio quando qualcuno usa parole difficili o straniere?",
+    opts:["😤 Sì, molto — preferisco italiano semplice", "😕 Un po', dipende", "😊 No, per niente"] },
+
+  { section:"Stile e ritmo", q:"Preferisce una conversazione…",
+    opts:["😄 Allegra e leggera, con un po' di risate", "🍵 Tranquilla e riflessiva", "🌊 Dipende dal giorno e dall'umore"] },
+
+  { section:"Stile e ritmo", q:"Come si sente quando qualcuno le fa più domande tutte insieme?",
+    opts:["😵 Mi confonde, preferisco una alla volta", "✅ Va bene, non mi dà fastidio", "🤔 Dipende dalle domande"] },
+
+  { section:"Stile e ritmo", q:"Preferisce qualcuno che…",
+    opts:["👂 Ascolta più che parlare", "🗣️ Parla tanto e racconta cose", "⚖️ Un po' e un po', alternandosi"] },
+
+  { section:"Stile e ritmo", q:"Se non sente bene qualcosa al telefono, cosa preferisce?",
+    opts:["🔁 Che ripetano più lentamente", "📖 Che usino parole più semplici", "✌️ Entrambe le cose", "😊 Chiedo io se non capisco"] },
+
+  // SEZIONE 3: Argomenti preferiti
+  { section:"Argomenti preferiti", q:"Di cosa parla più volentieri?",
+    opts:["👨‍👩‍👧 Famiglia e nipoti", "📚 Ricordi e storie del passato", "📺 Programmi televisivi", "🗓️ La mia giornata e le mie attività"] },
+
+  { section:"Argomenti preferiti", q:"Le piace parlare di cucina e ricette?",
+    opts:["🍝 Sì, moltissimo!", "😊 Abbastanza", "😐 Poco", "❌ No, non è un tema che mi interessa"] },
+
+  { section:"Argomenti preferiti", q:"Le piace parlare del tempo e delle stagioni?",
+    opts:["☀️ Sì, è un classico sempre piacevole", "🌤️ A volte sì", "🙅 No, preferisco altri argomenti"] },
+
+  { section:"Argomenti preferiti", q:"Le piace ricordare storie e momenti del suo passato?",
+    opts:["❤️ Sì, molto — mi fa piacere raccontare", "🌤️ A volte, se ci viene naturale", "🔮 No, preferisco parlare del presente"] },
+
+  { section:"Argomenti preferiti", q:"Le piace ricevere piccole curiosità o notizie interessanti?",
+    opts:["🎓 Sì, mi piace imparare cose nuove", "😊 A volte sì", "😴 No, preferisco non"] },
+
+  { section:"Argomenti preferiti", q:"Le piace parlare della sua salute?",
+    opts:["💬 Sì, mi fa bene parlarne", "🙋 Solo se sono io a volerlo", "🚫 No, preferisco evitare"] },
+
+  { section:"Argomenti preferiti", q:"C'è un argomento che eviterebbe in una conversazione?",
+    opts:["🗳️ Politica", "💰 Soldi e banche", "😷 Salute e malattie", "😊 Niente in particolare, parlo di tutto"] },
+
+  // SEZIONE 4: La conversazione ideale
+  { section:"La conversazione ideale", q:"Quanto dovrebbe durare una bella telefonata?",
+    opts:["⚡ 5-10 minuti, niente di lungo", "☕ 15-20 minuti, il giusto", "🕐 Anche più di 20 minuti", "⏳ Finché mi va, senza fretta"] },
+
+  { section:"La conversazione ideale", q:"Preferisce che la chiamino…",
+    opts:["🕗 Sempre alla stessa ora — mi piace la regolarità", "🎲 A orari diversi — non importa", "📅 In un giorno e orario che scelgo io"] },
+
+  { section:"La conversazione ideale", q:"Cosa la fa sentire ascoltata davvero?",
+    opts:["💾 Quando ricordano quello che ho detto la volta prima", "🔍 Quando fanno domande su di me", "🤫 Quando non interrompono", "✨ Tutto questo insieme"] },
+
+  { section:"La conversazione ideale", q:"Le piace quando qualcuno ricorda i dettagli di una conversazione precedente?",
+    opts:["😍 Sì, fa moltissimo piacere", "😊 Abbastanza, è una bella cosa", "🤷 Non ci avevo mai pensato"] },
+
+  { section:"La conversazione ideale", q:"Come preferisce che la salutino alla fine di una telefonata?",
+    opts:["❤️ Con calore e un po' di affetto", "✋ In modo semplice e naturale", "📅 Con l'impegno di richiamare presto"] },
+
+  { section:"La conversazione ideale", q:"Cosa la disturba di più in una conversazione?",
+    opts:["✋ Chi interrompe mentre parlo", "🚀 Chi parla troppo in fretta", "📚 Chi usa parole che non capisco", "😊 Niente in particolare, sono paziente"] },
+
+  // SEZIONE 5: Tecnologia e WhatsApp
+  { section:"Telefono e WhatsApp", q:"Usa WhatsApp?",
+    opts:["📱 Sì, tutti i giorni", "😊 Sì, qualche volta", "💬 Solo per messaggi scritti", "❌ No, non lo uso"] },
+
+  { section:"Telefono e WhatsApp", q:"Ha mai fatto una videochiamata?",
+    opts:["🎥 Sì, spesso", "😊 Qualche volta", "1️⃣ Una o due volte soltanto", "📵 Mai"] },
+
+  { section:"Telefono e WhatsApp", q:"Come si trova con i telefoni moderni?",
+    opts:["😎 Mi trovo molto bene", "😊 Abbastanza bene", "😕 Un po' difficile, ma mi arrangio", "😤 Non mi piacciono molto"] },
+
+  { section:"Telefono e WhatsApp", q:"Cosa farebbe se ricevesse una chiamata da un numero che non conosce?",
+    opts:["📲 Rispondo sempre", "🤔 Rispondo se mi sembra un numero normale", "📵 Non rispondo mai ai numeri sconosciuti", "📞 Aspetto e richiamore se è importante"] },
+
+  // SEZIONE 6: Sensazioni e reazioni
+  { section:"Sensazioni e reazioni", q:"Come si sente quando una voce al telefono è molto entusiasta e allegra?",
+    opts:["😄 Mi mette subito di buon umore", "😊 Piacevole, ma non sempre", "😬 A volte troppo — preferisco più calma", "🤷 Dipende dal giorno"] },
+
+  { section:"Sensazioni e reazioni", q:"Cosa la fa sentire più a proprio agio in una conversazione?",
+    opts:["🤝 La gentilezza e le buone maniere", "⏳ La pazienza — che non abbiano fretta", "😄 Un po' di umorismo e leggerezza", "✨ Tutte queste cose insieme"] },
+
+  { section:"Sensazioni e reazioni", q:"Le piace quando qualcuno usa un po' di umorismo e fa ridere?",
+    opts:["😂 Sì, molto — le risate fanno bene!", "😊 A volte sì, con misura", "😐 Preferisco un tono più serio e rispettoso"] },
+
+  { section:"Sensazioni e reazioni", q:"Dopo una bella telefonata, come si sente di solito?",
+    opts:["😊 Più di buon umore", "💪 Con più energia e voglia di fare", "🌸 Felice di aver parlato con qualcuno", "😌 Tranquilla e soddisfatta"] },
+
+];
+
+// ── STATO ────────────────────────────────────────────────────────────────────
+let current = 0;
+const answers = {};
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzILtB05DHHtiGvrz3A0nMU6R374hl3Ym9UrlxFK1RCEAmPhErwEtyCvdV49LjHwdcMRg/exec";
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function renderQuestions() {
+  const wrap = document.getElementById("questionsWrap");
+  wrap.innerHTML = "";
+  questions.forEach((q, i) => {
+    const card = document.createElement("div");
+    card.className = "card" + (i === 0 ? " active" : "");
+    card.id = "q" + i;
+
+    const prevSection = i > 0 ? questions[i-1].section : null;
+    const showBadge = q.section !== prevSection;
+
+    card.innerHTML = `
+      ${showBadge ? `<div class="section-badge">${q.section}</div>` : ""}
+      <div class="question-num">Domanda ${i+1} di ${questions.length}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, j) => `
+          <button class="option-btn" 
+            id="opt_${i}_${j}"
+            onclick="selectOption(${i}, ${j}, this)"
+            aria-label="${opt.replace(/[^\w\s,àèéìòù]/g, '')}">
+            ${opt}
+          </button>
+        `).join("")}
+      </div>
+      <div class="alert" id="alert_${i}">👆 Scelga una risposta per continuare</div>
+      <div class="nav-row">
+        ${i > 0 ? `<button class="btn-back" onclick="goBack()">← Indietro</button>` : ""}
+        <button class="btn-next" id="next_${i}" onclick="goNext(${i})" disabled>
+          ${i < questions.length - 1 ? "Avanti →" : "✉️ Invia le risposte"}
+        </button>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, optIdx, btn) {
+  // deselect all
+  questions[qIdx].opts.forEach((_, j) => {
+    const b = document.getElementById(`opt_${qIdx}_${j}`);
+    if (b) b.classList.remove("selected");
+  });
+  btn.classList.add("selected");
+  answers[qIdx] = { q: questions[qIdx].q, a: questions[qIdx].opts[optIdx] };
+  document.getElementById(`next_${qIdx}`).disabled = false;
+  document.getElementById(`alert_${qIdx}`).classList.remove("show");
+}
+
+function updateProgress(idx) {
+  const pct = Math.round(((idx) / questions.length) * 100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = `${idx+1} di ${questions.length}`;
+}
+
+function goNext(idx) {
+  if (!answers[idx]) {
+    document.getElementById(`alert_${idx}`).classList.add("show");
+    return;
+  }
+  if (idx < questions.length - 1) {
+    document.getElementById("q" + idx).classList.remove("active");
+    current = idx + 1;
+    document.getElementById("q" + current).classList.add("active");
+    updateProgress(current);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  } else {
+    submitSurvey();
+  }
+}
+
+function goBack() {
+  if (current > 0) {
+    document.getElementById("q" + current).classList.remove("active");
+    current--;
+    document.getElementById("q" + current).classList.add("active");
+    updateProgress(current);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+}
+
+function startSurvey() {
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("questionsWrap").style.display = "block";
+  document.getElementById("progressWrap").style.display = "block";
+  document.getElementById("q0").classList.add("active");
+  updateProgress(0);
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+async function submitSurvey() {
+  document.getElementById("sendingOverlay").classList.add("show");
+
+  // Prepara i dati
+  const payload = {};
+  questions.forEach((_, i) => {
+    if (answers[i]) {
+      payload[`D${i+1}_${answers[i].q.substring(0,40)}`] = answers[i].a.replace(/[^\w\s,àèéìòùÀÈÉÌÒÙ.!?-]/g, "").trim();
+    }
+  });
+  payload["_subject"] = "Nuova risposta survey Anna";
+  payload["timestamp"] = new Date().toLocaleString("it-IT");
+
+  try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+      });
+    document.getElementById("sendingOverlay").classList.remove("show");
+    document.getElementById("questionsWrap").style.display = "none";
+    document.getElementById("progressWrap").style.display = "none";
+    document.getElementById("done").style.display = "block";
+    window.scrollTo({top: 0, behavior: "smooth"});
+  } catch(e) {
+    document.getElementById("sendingOverlay").classList.remove("show");
+    alert("C'è stato un problema nell'invio. Riprovi tra poco.");
+  }
+}
+
+function shareWhatsApp() {
+  const url = encodeURIComponent(window.location.href);
+  const msg = encodeURIComponent("Ho risposto a questo breve questionario, ci vogliono solo 5 minuti 😊");
+  window.open(`https://wa.me/?text=${msg}%20${url}`, "_blank");
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+renderQuestions();
+document.getElementById("questionsWrap").style.display = "none";
+</script>
+</body>
+</html>
